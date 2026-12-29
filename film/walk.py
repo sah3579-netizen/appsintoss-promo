@@ -3,7 +3,7 @@ import os, sys
 os.environ.setdefault('TURN', '81')
 from real import *
 import real
-FPS, BPM = 15, 124
+FPS, BPM = int(__import__('os').environ.get('FPS', 15)), 124
 def snowfall(n=260, seed=7):
     """떨어지는 눈: 같은 공을 나눠 쓴다. 자리는 시각으로만 정해져서 어느 칸부터 그려도 이어진다"""
     q = random.Random(seed); me = ball('눈송이', .021, 'r_snow', n=8, k=5).data; bpy.data.objects.remove(bpy.data.objects['눈송이'], do_unlink=True); L = []

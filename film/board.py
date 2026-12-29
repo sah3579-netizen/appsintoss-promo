@@ -28,11 +28,11 @@ def shot(sc, W, spp):
         r, b = folk((x, y, z), 0, col, who=w, vest=v, up=(-.10, -.10), op=.9 if c == '8' else .5, skin='skinb' if i % 3 == 1 else 'skin'); board(b, c, .10); F.append((r, z, x))
     d, h, tail = longdog((.72, .86, 1.66)); fall = snowfall(200, 9); __import__('look').rest_all(); setup2(sc, W, W*16//9, spp, float(os.environ.get('EXP', .75)))
     cam = camera(sc, (0, -10.2, 2.3), (0, 0, 2.55), 40); cd = cam.data; cd.dof.use_dof = True; cd.dof.aperture_fstop = 2.8; cd.dof.focus_distance = 10.3; q = 60/BPM/2             # 반 박에 한 글자
-    WHEN = [0, 1, 2, 3, 4, 5, 6, 7]
+    WHEN = [.10, .30, .50, .69, 1.00, 1.15, 1.29, 1.44] if os.environ.get('SONG') else [i*q for i in range(8)]; RT = 4*60/BPM
     def at(t):
         n = t/q
         for i, (r, z, x) in enumerate(F):
-            u = n-WHEN[i]; k = (u % 8) if u >= 0 else 9; hop = .42*4*k/1.15*(1-k/1.15) if 0 <= k < 1.15 else 0; land = -.05*sin(pi*(k-1.15)/.6) if 1.15 <= k < 1.75 else 0; bob = .025*abs(sin(pi*n/2+i))
+            u = t-WHEN[i]; k = (u % RT)/q if u >= 0 else 9; hop = .42*4*k/1.15*(1-k/1.15) if 0 <= k < 1.15 else 0; land = -.05*sin(pi*(k-1.15)/.6) if 1.15 <= k < 1.75 else 0; bob = .025*abs(sin(pi*n/2+i))
             r.location = (x, r.location.y, z+hop+bob*(hop == 0)); sq = 1+.10*(hop > .05)*.6+land*2.2; r.scale = (1/sq**.5, 1/sq**.5, sq); r.rotation_euler = (0, 0, R(5*sin(pi*n/2+i*.8)))
         h.rotation_euler = (0, R(9*sin(pi*n/2)), R(6*sin(pi*n/4))); tail.rotation_euler = (0, R(16*sin(pi*n)), 0); fall(t); k2 = ss(t, 0, 4.); cam.location = (.25-.5*k2, -10.4+.7*k2, 2.25); aim(cam, (0, 0, 2.42)); cd.dof.focus_distance = -cam.location.y-.2
     return at

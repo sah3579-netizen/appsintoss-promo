@@ -6,7 +6,7 @@ concurrency: { group: village-film, cancel-in-progress: true }
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: { parts: "${{ steps.p.outputs.parts }}", w: "${{ steps.p.outputs.w }}", spp: "${{ steps.p.outputs.spp }}", tag: "${{ steps.p.outputs.tag }}" }
+    outputs: { parts: "${{ steps.p.outputs.parts }}", w: "${{ steps.p.outputs.w }}", spp: "${{ steps.p.outputs.spp }}", tag: "${{ steps.p.outputs.tag }}", code: "${{ steps.p.outputs.code }}", fps: "${{ steps.p.outputs.fps }}" }
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -14,7 +14,7 @@ jobs:
   draw:
     needs: plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 200
     strategy: { fail-fast: false, max-parallel: 20, matrix: { p: "${{ fromJSON(needs.plan.outputs.parts) }}" } }
     steps:
       - uses: actions/checkout@v4
@@ -28,10 +28,10 @@ jobs:
           for i in 964306734 964306730; do gh api -H "Accept: application/octet-stream" repos/${{ github.repository }}/releases/assets/$i >> /tmp/v.tar; done
           mkdir -p /tmp/x && tar -C /tmp/x -xf /tmp/v.tar && ls /tmp/x/ph
       - name: 그리기
-        env: { PH: /tmp/x/ph }
+        env: { PH: /tmp/x/ph, FPS: "${{ needs.plan.outputs.fps }}" }
         run: |
           set -o pipefail
-          cd film && python3 scenes.py ${{ matrix.p.s }} ../out/${{ matrix.p.s }} ${{ needs.plan.outputs.w }} ${{ needs.plan.outputs.spp }} ${{ matrix.p.a }} ${{ matrix.p.b }} > ../log.txt 2>&1 || (tail -30 ../log.txt; exit 1)
+          cd film && python3 ${{ needs.plan.outputs.code }} ${{ matrix.p.s }} ../out/${{ matrix.p.s }} ${{ needs.plan.outputs.w }} ${{ needs.plan.outputs.spp }} ${{ matrix.p.a }} ${{ matrix.p.b }} > ../log.txt 2>&1 || (tail -30 ../log.txt; exit 1)
           ls ../out/${{ matrix.p.s }} | wc -l
       - uses: actions/upload-artifact@v4
         with: { name: "p_${{ matrix.p.s }}_${{ matrix.p.a }}", path: out, retention-days: 1, compression-level: 0, if-no-files-found: error }
@@ -45,8 +45,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: got, merge-multiple: true }
       - name: 장면마다 한 파일로 묶어 초안 묶음에 넣기
-        env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ needs.plan.outputs.tag }}" }
+        env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ needs.plan.outputs.tag }}", FPS: "${{ needs.plan.outputs.fps }}" }
         run: |
           sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null
-          for s in $(ls got); do n=$(ls got/$s | wc -l); a=$(ls got/$s | head -1 | cut -c1-4); echo "$s $n 칸, 첫 칸 $a"; ffmpeg -v error -y -framerate 15 -start_number $((10#$a)) -i "got/$s/%04d.jpg" -c:v libx264 -crf 14 -preset medium -pix_fmt yuv420p "${TAG}_$s.mp4"; done
+          for s in $(ls got); do n=$(ls got/$s | wc -l); a=$(ls got/$s | head -1 | cut -c1-4); echo "$s $n 칸, 첫 칸 $a"; ffmpeg -v error -y -framerate $FPS -start_number $((10#$a)) -i "got/$s/%04d.jpg" -c:v libx264 -crf 14 -preset medium -pix_fmt yuv420p "${TAG}_$s.mp4"; done
           gh release upload village-1229 ${TAG}_*.mp4 --clobber && ls -la *.mp4
