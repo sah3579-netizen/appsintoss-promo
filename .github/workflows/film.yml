@@ -1,0 +1,52 @@
+# 꽃배달 영상 그리기. go.json이 바뀔 때만 돈다
+name: 눈 마을 영상 그리기
+on: { push: { branches: [village-film], paths: [go.json] } }
+permissions: { contents: write }
+concurrency: { group: village-film, cancel-in-progress: true }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { parts: "${{ steps.p.outputs.parts }}", w: "${{ steps.p.outputs.w }}", spp: "${{ steps.p.outputs.spp }}", tag: "${{ steps.p.outputs.tag }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 plan.py >> "$GITHUB_OUTPUT"
+  draw:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy: { fail-fast: false, max-parallel: 20, matrix: { p: "${{ fromJSON(needs.plan.outputs.parts) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: 준비
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq libgl1 libsm6 libice6 libx11-6 libxext6 libxfixes3 libxi6 libxrender1 libxkbcommon0 >/dev/null
+          pip install -q bpy==5.3.1 numpy pillow
+          for i in 964306734 964306730; do gh api -H "Accept: application/octet-stream" repos/${{ github.repository }}/releases/assets/$i >> /tmp/v.tar; done
+          mkdir -p /tmp/x && tar -C /tmp/x -xf /tmp/v.tar && ls /tmp/x/ph
+      - name: 그리기
+        env: { PH: /tmp/x/ph }
+        run: |
+          set -o pipefail
+          cd film && python3 scenes.py ${{ matrix.p.s }} ../out/${{ matrix.p.s }} ${{ needs.plan.outputs.w }} ${{ needs.plan.outputs.spp }} ${{ matrix.p.a }} ${{ matrix.p.b }} > ../log.txt 2>&1 || (tail -30 ../log.txt; exit 1)
+          ls ../out/${{ matrix.p.s }} | wc -l
+      - uses: actions/upload-artifact@v4
+        with: { name: "p_${{ matrix.p.s }}_${{ matrix.p.a }}", path: out, retention-days: 1, compression-level: 0, if-no-files-found: error }
+  join:
+    needs: [plan, draw]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: got, merge-multiple: true }
+      - name: 장면마다 한 파일로 묶어 초안 묶음에 넣기
+        env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ needs.plan.outputs.tag }}" }
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null
+          for s in $(ls got); do n=$(ls got/$s | wc -l); a=$(ls got/$s | head -1 | cut -c1-4); echo "$s $n 칸, 첫 칸 $a"; ffmpeg -v error -y -framerate 15 -start_number $((10#$a)) -i "got/$s/%04d.jpg" -c:v libx264 -crf 14 -preset medium -pix_fmt yuv420p "${TAG}_$s.mp4"; done
+          gh release upload village-1229 ${TAG}_*.mp4 --clobber && ls -la *.mp4
