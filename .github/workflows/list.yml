@@ -1,0 +1,24 @@
+# 폴리헤이븐(CC0) 무료 3D 자료의 목록만 한 번 받는다. 이 가지에 올릴 때만 돈다
+name: 무료 3D 자료 목록
+on: { push: { branches: [village-assets], paths: [list.txt, .github/workflows/list.yml] } }
+permissions: { contents: write }
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          UA="eungmo-snow-village/1.0 (one-time pick of about 20 CC0 assets for a 3D village)"
+          for t in models textures hdris; do curl -fsS -A "$UA" "https://api.polyhaven.com/assets?type=$t" -o /tmp/$t.json; sleep 1; done
+          python3 - <<'E'
+          import json
+          out = {}
+          for t in ("models", "textures", "hdris"):
+              d = json.load(open(f"/tmp/{t}.json"))
+              out[t] = {k: [v.get("name"), v.get("categories"), v.get("tags"), v.get("polycount"), v.get("dimensions")] for k, v in d.items()}
+              print(t, len(d))
+          json.dump(out, open("index.json", "w"), ensure_ascii=False, separators=(",", ":"))
+          E
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add index.json; git commit -qm "무료 3D 자료 목록"; git push -q
