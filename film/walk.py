@@ -44,11 +44,11 @@ class Chief:
             fy = -fy if p < 1 else fy; g = self.boot[s]; g.location = (s*.30, (S*(p-.5) if p < 1 else S*(.5-e)), fz); g.rotation_euler = Euler((R(-ang), 0, R(s*7)))
             hip = Vector((s*.30-.045*sway, 0, .66+bob)); foot = Vector((s*.30, g.location.y, .30+fz)); kn = (hip+foot)/2+Vector((s*.03, -.07-(.12*sin(pi*(p-1)) if p > 1 else 0), .02)); o = tube('leg', [hip, kn, foot], .075, M('wood'), n=12, seg=8, parent=self.r); self.legs.append(o)
 def shot(sc, W, spp):
-    background(); sky(sc, float(os.environ['TURN'])); c = Chief(op=.0, arm=(.30, .30)); d = dog((1.15, 0, 0), 0, .95, op=.5); fall = snowfall(); __import__('look').rest_all()
+    background(); sky(sc, float(os.environ['TURN'])); c = Chief(op=.0, arm=(.30, .30)); d = dog((1.15, 0, 0), 0, .95, op=.5); __import__('actors').scarf(d, (0, -.16, .50)); fall = snowfall(); __import__('look').rest_all()
     setup2(sc, W, W*16//9, spp, float(os.environ.get('EXP', .75))); cam = camera(sc, (0, -7.6, .95), (0, 0, 1.75), 40); cd = cam.data; cd.dof.use_dof = True; cd.dof.aperture_fstop = 2.2
     spb = 60/BPM
     def at(t):
-        ph = t/spb; v = .46/spb; y = 4.9-v*t; c.pose(y, ph); k = 2*pi*ph; d.location = (1.28+.05*sin(k/2), y-.75, ground_h(1.28, y-.75)[0]+.02+.10*abs(sin(k/2))); d.rotation_euler = (R(7*sin(k)), 0, R(6*sin(k/2)))
+        ph = t/spb; v = .46/spb; y = 4.9-v*t; c.pose(y, ph); k = 2*pi*ph; run_ = 1.15*max(0, t-.9)**1.25; d.location = (1.34+.10*t+.05*sin(k/2), y-.75-run_, ground_h(1.34, y-.75-run_)[0]+.02+.12*abs(sin(k/2))); d.rotation_euler = (R(7*sin(k)), 0, R(6*sin(k/2)))
         fall(t); k2 = ss(t, 0, 4.); cam.location = (-.62+.30*k2, -7.7+2.35*k2, .80+.10*k2); aim(cam, (.04, y*.35, 1.62+.10*k2)); cd.dof.focus_distance = (Vector((0, y-.5, 1.7))-cam.location).length
     return at
 if __name__ == '__main__':

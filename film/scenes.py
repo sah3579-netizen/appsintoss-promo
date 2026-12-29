@@ -34,7 +34,7 @@ def s2(sc, W, spp):
     def at(t):
         b = beat(t); w = ss(t, .55, .85)*(1-.55*ss(t, 1.5, 1.8))+ss(t, 2.0, 2.2)*.6; w = min(1., w)*(1-ss(t, 3.6, 4.)); sh = .03*sin(t*46)*w
         g.pose(up=(.75*w-.05, .85*w-.05), op=.25+.5*w, rot=16+10*w, tilt=-9*w, nod=-8*w, blink=.75*w, dx=-.10*w+sh); k.pose(up=(.6*w, .6*w), op=.2+.6*w, rot=20+14*w, tilt=-12*w, nod=-10*w, blink=.6*w, dx=-.14*w+sh)
-        for o, p in zip(pm, p0): q = (p.z-.30)*w; o.location = p+Vector((-.46*q, .22*q, .05*q*sin(t*30+p.x*9)))
+        for o, p in zip(pm, p0): q = clamp((p.z-1.13)/.29)*w; o.location = p+Vector((-.34*q-.03*w, .10*q, .035*q*sin(t*30+p.x*9)-.03*q))
         h.rotation_euler = Euler((R(-10*w), 0, R(10+8*w))); d.location = (.62-.06*w+sh, -.15, ground_h(.62, -.15)[0]+.02)
         for i, o in enumerate(ears): o.rotation_euler = Euler((R(90+52*w+6*sin(t*34+i)), 0, 0))
         dirv = (Vector((-.4, -1.2, 1.5))-src).normalized()
@@ -64,14 +64,14 @@ def s3(sc, W, spp):
 
 # ── 5·6. 그게 얼마냐 하면 … 삼만 팔천 원부터!
 def s5(sc, W, spp):
-    base(sc, W, spp); c = Boss(mic=False, op=.0); F = [Folk(x, y, col, w, v, sk, rot=ro) for x, y, col, w, v, sk, ro in ((-1.55, -.35, 'purple', 'gran', 'hot', 'skin', 52), (1.55, -.35, 'jean', 'uncle', None, 'skinb', -52), (-2.0, .95, 'green', 'gramp', None, 'skin', 38), (2.0, .95, 'mint', 'lady', None, 'skinb', -38))]; kid = Folk(-.72, -1.55, 'yel', 'kid', s=.80, rot=150); d = dog((.78, -1.5, 0), 215, .95, op=.0); scarf(d, (0, -.16, .50)); fall = snowfall(200, 13); T6 = 3.5
+    base(sc, W, spp); c = Boss(mic=False, op=.0); F = [Folk(x, y, col, w, v, sk, rot=ro) for x, y, col, w, v, sk, ro in ((-1.55, -.35, 'purple', 'gran', 'hot', 'skin', 52), (1.55, -.35, 'jean', 'uncle', None, 'skinb', -52), (-2.0, .95, 'green', 'gramp', None, 'skin', 38), (2.0, .95, 'mint', 'lady', None, 'skinb', -38))]; kid = Folk(-.72, -1.55, 'yel', 'kid', s=.80, rot=150); d = dog((.78, -1.5, 0), 215, .95, op=.0); scarf(d, (0, -.16, .50)); fall = snowfall(200, 13); T6 = 8*60/BPM
     w1 = word('38,000원부터', 'white', .74, .10, None, (0, -1.55, 3.98), back='hot', grow=.055); cf = confetti(150, 3); cam = camera(sc, (0, -9., 1.9), (0, 0, 1.9), 40); cd = cam.data; cd.dof.use_dof = True; cd.dof.aperture_fstop = 2.8; __import__('look').rest_all()
     def at(t):
         n = beat(t); hold = ss(t, .3, .9)*(1-ss(t, T6-.05, T6+.08)); go = t >= T6; u = back(t, T6, T6+.35, 1.8) if go else 0; b2 = abs(sin(pi*n)) if go else 0
         c.stand(0, .35, bob=.10*b2, tilt=(5*sin(pi*n) if go else 3*sin(t*1.7)*hold), twist=(0 if go else 16*sin(t*2.1)*hold), sq=(1+.03*sin(2*pi*n) if go else 1+.05*ss(t, 2.4, 3.4)*(1-ss(t, T6-.05, T6+.05))), up=((-.05+1.1*u, -.05+1.1*u) if go else (.10+.35*hold, .05)), feet=(sin(pi*n) if go else 0)); c.say((.35+.65*b2) if go else (.45*abs(sin(2*pi*n)) if t < .9 else .0), brow=(1 if go else hold))
         for i, f in enumerate(F): f.pose(up=((.95*u,)*2 if go else (.30*hold, .30*hold)), op=(.3+.6*b2 if go else .06*(1-hold)+.0), hop=.24*b2, rot=mix(f.rot, f.rot*.35, u), sq=(1 if go else 1+.05*hold), tilt=(4*sin(pi*n+i) if go else 0), nod=-6*hold, fwd=((0, 0) if go else (.8*hold, .8*hold)))
         kid.pose(up=((.95*u,)*2 if go else (0, 0)), op=.7*b2, hop=.26*b2, nod=-14, rot=150+60*u*0); d.location = (.78, -1.5, ground_h(.78, -1.5)[0]+.02+.14*b2)
-        pop(w1, t, T6+.02, 1.+.05*sin(2*pi*n)); w1.rotation_euler = (0, R(-2.5+2*sin(pi*n)), 0); cf(t-T6); fall(t); k = ss(t, .5, 3.4)*(1-ss(t, T6-.03, T6+.16)); cam.location = (0, mix(-9.7, -6.6, k), mix(2.1, 2.0, k)); aim(cam, (0, 0, mix(2.15, 2.18, k))); cd.dof.focus_distance = -cam.location.y-.2
+        pop(w1, t, T6+.02, 1.+.05*sin(2*pi*n)); w1.rotation_euler = (0, R(-2.5+2*sin(pi*n)), 0); cf(t-T6); fall(t); k = ss(t, .5, 3.7)*(1-ss(t, T6-.03, T6+.16)); cam.location = (0, mix(-9.7, -6.6, k), mix(2.1, 2.0, k)); aim(cam, (0, 0, mix(2.15, 2.18, k))); cd.dof.focus_distance = -cam.location.y-.2
     return at
 
 # ── 7. 다 같이 춤: 착한전국꽃배달
@@ -109,19 +109,29 @@ def s4(sc, W, spp):
     return at
 
 # ── 9. 두 시간에서 네 시간: 작은 지구를 장화로 넘는다. 산, 바다, 도시. 시계 바늘은 2에서 4로
+def globe_mat():
+    m = bpy.data.materials.new('r_globe'); MATS['r_globe'] = m; m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links; b = next(n for n in N if n.type == 'BSDF_PRINCIPLED'); tc = N.new('ShaderNodeTexCoord'); ns = N.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 3.4; ns.inputs['Detail'].default_value = 5.; L.new(tc.outputs['Object'], ns.inputs['Vector'])
+    def edge(name, w=.05):
+        a = N.new('ShaderNodeAttribute'); a.attribute_name = name; ad = N.new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; L.new(ns.outputs[0], ad.inputs[0]); ad.inputs[1].default_value = .55; L.new(a.outputs['Fac'], ad.inputs[2]); r = N.new('ShaderNodeMapRange'); r.inputs['From Min'].default_value = .775-w; r.inputs['From Max'].default_value = .775+w; L.new(ad.outputs[0], r.inputs[0]); return r.outputs[0]
+    def mixc(f, a, b_): x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; L.new(f, x.inputs['Factor']); [L.new(v, x.inputs[i]) if hasattr(v, 'node') else setattr(x.inputs[i], 'default_value', v) for i, v in ((6, a), (7, b_))]; return x.outputs[2]
+    sea, sand, city = edge('sea', .02), edge('sea', .16), edge('city', .03); wv = N.new('ShaderNodeTexNoise'); wv.inputs['Scale'].default_value = 7.; L.new(tc.outputs['Object'], wv.inputs['Vector']); deep = N.new('ShaderNodeValToRGB'); e = deep.color_ramp.elements; e[0].position, e[1].position = .35, .68; e[0].color, e[1].color = hexc('#1f74b8'), hexc('#4aa7de'); L.new(wv.outputs[0], deep.inputs[0])
+    c = mixc(sand, (.83, .87, .94, 1), hexc('#e8d3a0')); c = mixc(sea, c, deep.outputs[0]); c = mixc(city, c, hexc('#a7a6a8')); L.new(c, b.inputs['Base Color']); ro = N.new('ShaderNodeMapRange'); ro.inputs['To Min'].default_value = .62; ro.inputs['To Max'].default_value = .16; L.new(sea, ro.inputs[0]); L.new(ro.outputs[0], b.inputs['Roughness'])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .05; L.new(wv.outputs[0], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal']); return m
 def s9(sc, W, spp):
     sky(sc, float(os.environ['TURN'])); setup2(sc, W, W*16//9, spp, float(os.environ.get('EXP', .75))); RR = 3.0; w = empty('지구', None, (0, 0, -1.02)); q = random.Random(4)
-    plain('r_sea', '#2f86c8', .18, 0., .10, 2.4, coat=.6, bump=.5); plain('r_city', '#c9c4bb', .85); plain('r_win', '#ffd98a', .3); emit('r_win', 1.1)
+    plain('r_sea', '#2f86c8', .18, 0., .10, 2.4, coat=.6, bump=.5); plain('r_city', '#c9c4bb', .85); plain('r_win', '#ffd98a', .3); emit('r_win', 1.1); plain('r_rock', '#7d8894', .85)
     v, f, mi = [], [], []; n1, n2 = 144, 72
     for j in range(n2+1):
         th = pi*j/n2
         for i in range(n1): a = 2*pi*i/n1; dx, dy, dz = cos(th), sin(th)*sin(a), sin(th)*cos(a); hh = .05*N3(dx*3, dy*3, dz*3); v.append(((RR+hh)*dx, (RR+hh)*dy, (RR+hh)*dz))
     for j in range(n2):
-        for i in range(n1): f.append((j*n1+i, j*n1+(i+1) % n1, (j+1)*n1+(i+1) % n1, (j+1)*n1+i)); a = 360*(i+.5)/n1; e = 9*N3(j*.18, i*.12, 3.); mi.append(1 if 118+e < a < 214+e else 2 if 226+e < a < 318+e else 0)
-    o = mesh('지구', v, f); [o.data.materials.append(MATS[k]) for k in ('r_snow', 'r_sea', 'r_block')]; o.data.polygons.foreach_set('material_index', mi); link(o, None, parent=w); o.data.shade_smooth()
+        for i in range(n1): f.append((j*n1+i, j*n1+(i+1) % n1, (j+1)*n1+(i+1) % n1, (j+1)*n1+i)); a = 360*(i+.5)/n1; e = 9*N3(j*.18, i*.12, 3.); mi.append(0)
+    globe_mat(); o = mesh('지구', v, f); band = lambda a, p, q: ss(a, p-7, p+7)*(1-ss(a, q-7, q+7)); A_ = [360*i/n1 for i in range(n1)]
+    for nm, p0, p1 in (('sea', 116, 214), ('city', 228, 320)): at_ = o.data.attributes.new(nm, 'FLOAT', 'POINT'); at_.data.foreach_set('value', [band(a, p0, p1) for _ in range(n2+1) for a in A_])
+    link(o, 'r_globe', parent=w); o.data.shade_smooth()
     def on(a, x, h=0.): r_ = (RR*RR-x*x)**.5; e = empty('자리', w, (x, sin(R(a))*(r_+h), cos(R(a))*(r_+h))); e.rotation_euler = Euler((R(-a), R(math.degrees(math.asin(x/RR))), 0), 'XYZ'); return e
     for a, x, h, r_ in ((42, -1.35, 1.7, .95), (62, 1.45, 1.5, .85), (80, -1.5, 1.3, .8), (24, 1.7, 1.1, .7)):          # 눈 산
-        e = on(a, x, -.12); lathe('산', [(r_, 0), (r_*.72, h*.30), (r_*.40, h*.66), (r_*.14, h*.92), (0, h)], 'r_far', n=22, parent=e, cap=False); lathe('산눈', [(r_*.60, h*.44), (r_*.42, h*.66), (r_*.17, h*.92), (0, h*1.02)], 'r_snow', n=22, parent=e, cap=False)
+        e = on(a, x, -.12); lathe('산', [(r_, 0), (r_*.72, h*.30), (r_*.40, h*.66), (r_*.14, h*.92), (0, h)], 'r_rock', n=26, parent=e, cap=False); lathe('산눈', [(r_*.90, h*.13), (r_*.76, h*.31), (r_*.44, h*.67), (r_*.17, h*.93), (0, h*1.03)], 'r_snow', n=26, parent=e, cap=False)
     for _ in range(26):
         a, x = q.uniform(8, 100), q.choice((-1, 1))*q.uniform(.75, 2.0); e = on(a, x, -.03); s = q.uniform(.7, 1.2); tube('나무줄', [(0, 0, 0), (0, 0, .16*s)], .03, 'r_bark', n=6, seg=3, parent=e); [lathe('솔', [((.20-.05*i)*s, 0), (.0, .22*s)], M('leafd'), n=12, parent=e, loc=(0, 0, (.12+.13*i)*s), cap=False) for i in range(3)]; ball('솔눈', .07*s, 'r_snow', (1, 1, .7), n=10, k=6, parent=e, loc=(0, 0, .60*s))
     for a, x, s, c in ((150, -1.15, 1., 'red'), (186, 1.25, .9, 'yel'), (172, -1.75, .7, 'white')):                 # 배
@@ -163,7 +173,7 @@ def s10(sc, W, spp):
     hall(sc); setup2(sc, W, W*16//9, spp, float(os.environ.get('EXP', .35))); c = Boss(mic=False, op=.7); b, g = couple(); D = []
     for s_ in (-1, 1):                                                       # 큰 문 두 짝
         h = empty('경첩', None, (s_*2.36, -4.2, 0)); rbox('문', (2.34, .14, 6.2), 'cream', .03, 2, parent=h, loc=(-s_*1.17, 0, 3.1)); [rbox('문살', (1.7, .06, hh), 'white', .03, 2, parent=h, loc=(-s_*1.17, -.08, z)) for z, hh in ((1.25, 1.7), (3.9, 2.9))]; [box('금테', (1.78, .03, .05), 'r_gold', bevel=.005, parent=h, loc=(-s_*1.17, -.10, z)) for z in (.36, 2.14, 2.41, 5.39)]; tube('손잡이', [(-s_*2.16, -.16, 1.5), (-s_*2.16, -.26, 1.65), (-s_*2.16, -.26, 2.35), (-s_*2.16, -.16, 2.5)], .04, 'r_gold', n=12, seg=16, parent=h); D.append((s_, h))
-    w1 = word('전국 당일 직배송', 'hot', .74, .12, None, (0, -.9, 4.55), back='white', grow=.06); cf = confetti(170, 8, 2.6, (-3., 2.), 6.); cam = camera(sc, (0, -11., 2.), (0, 0, 2.2), 40); cd = cam.data; cd.dof.use_dof = True; cd.dof.aperture_fstop = 4.; __import__('look').rest_all(); g0 = real.ground_h; import actors, walk; T0 = .42
+    w1 = word('전국 당일 직배송', 'hot', .66, .12, None, (0, -.9, 4.55), back='white', grow=.06); cf = confetti(170, 8, 2.6, (-3., 2.), 6.); cam = camera(sc, (0, -11., 2.), (0, 0, 2.2), 40); cd = cam.data; cd.dof.use_dof = True; cd.dof.aperture_fstop = 4.; __import__('look').rest_all(); g0 = real.ground_h; import actors, walk; T0 = .42
     def at(t):
         for m_ in (actors, walk, sys.modules[__name__]): m_.ground_h = lambda x, y: (0., 0.)
         n = beat(t); o = back(t, T0, T0+.62, 1.1); go = t > T0+.35; b2 = abs(sin(pi*n))*(1 if go else 0); u = ss(t, T0+.35, T0+.62)
@@ -187,7 +197,9 @@ def s11(sc, W, spp):
 # ── 12. 이상, 방송 끝! …아이고 허리야 (마이크 켜져 있어요!)
 def s12(sc, W, spp):
     base(sc, W, spp); c = Boss(mic=False, op=.3); F = [Folk(-1.62, .5, 'purple', 'gran', 'hot', rot=26), Folk(1.66, .55, 'jean', 'uncle', skin='skinb', rot=-26)]; d = dog((1.12, -1.25, 0), -30, 1., op=.0); scarf(d, (0, -.16, .50)); fall = snowfall(190, 29); plain('r_led', '#ff3020', .3); emit('r_led', 6., '#ff3020'); g = lambda x, y: ground_h(x, y)[0]
-    ms = empty('마이크대', None, (-.62, -2.5, g(-.62, -2.5))); lathe('받침', [(.24, 0), (.24, .05), (.05, .08)], M('dark'), n=32, parent=ms); cyl('대', .025, 1.25, 'r_alu', parent=ms, loc=(0, 0, .66)); h = empty('머리', ms, (0, 0, 1.32), (-28, 0, 0)); lathe('몸', [(.05, -.20), (.075, .0), (.085, .06)], M('dark'), n=24, parent=h); ball('망', .115, 'r_alu', (1, 1, 1.1), parent=h, loc=(0, 0, .15)); led = ball('불', .034, 'r_led', parent=h, loc=(0, -.085, -.04)); ch = place('plastic_monobloc_chair_01', None, (.05, .75, g(.05, .75)-.02), (0, 0, 0), 2.0); sg = empty('표시', None, (0, .2, 4.35), scale=1.7); rbox('판', (1.18, .06, .36), 'red', .06, 3, parent=sg); w1 = word('방송 중', 'white', .25, .06, sg, (0, -.05, 0))
+    ms = empty('마이크대', None, (-.62, -2.5, g(-.62, -2.5))); lathe('받침', [(.24, 0), (.24, .05), (.05, .08)], M('dark'), n=32, parent=ms); cyl('대', .025, 1.25, 'r_alu', parent=ms, loc=(0, 0, .66)); h = empty('머리', ms, (0, 0, 1.32), (-28, 0, 0)); lathe('몸', [(.05, -.20), (.075, .0), (.085, .06)], M('dark'), n=24, parent=h); ball('망', .115, 'r_alu', (1, 1, 1.1), parent=h, loc=(0, 0, .15)); led = ball('불', .034, 'r_led', parent=h, loc=(0, -.085, -.04)); ch = place('plastic_monobloc_chair_01', None, (.05, .75, g(.05, .75)-.02), (0, 0, 0), 2.0); sg = empty('표시', None, (0, .2, 4.35), scale=1.7); rbox('판', (1.18, .06, .40), 'dark', .06, 3, parent=sg)
+    def onair(im, d): im.paste('#e5372f', (0, 0, 360, 640)); d.ellipse((28, 285, 98, 355), fill='#ffffff'); d.text((222, 322), '방송 중', font=ImageFont.truetype(JUA, 74), fill='#ffffff', anchor='mm')
+    mt = screen_mat('onair', onair); v = [(-.55, -.034, -.165), (.55, -.034, -.165), (.55, -.034, .165), (-.55, -.034, .165)]; me = bpy.data.meshes.new('판그림'); me.from_pydata(v, [], [(0, 1, 2, 3)]); l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', [0, .42, 1, .42, 1, .58, 0, .58]); me.update(); link(bpy.data.objects.new('판그림', me), mt, parent=sg, smooth=False)
     cam = camera(sc, (0, -8.6, 1.7), (0, 0, 1.9), 40); cd = cam.data; cd.dof.use_dof = True; cd.dof.focus_distance = 8.; cd.dof.aperture_fstop = 5.; __import__('look').rest_all()
     def at(t):
         s_ = ss(t, .95, 1.35); ow = ss(t, 1.35, 1.6); n = beat(t); wake = ss(t, 2.05, 2.2); z0 = g(0, .55)+.015
